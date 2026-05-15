@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Payo Payo — Reviews & Freelancer Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Sora',sans-serif;background:#0e1117;color:#fff;min-height:100vh}
+
+  /* ── TABS ── */
+  .demo-nav{background:#151b24;border-bottom:1px solid rgba(255,255,255,0.07);padding:0 20px;display:flex;gap:0;overflow-x:auto;position:sticky;top:0;z-index:100}
+  .demo-tab{padding:16px 20px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.4);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap;background:none;border-left:none;border-right:none;border-top:none}
+  .demo-tab.active{color:#4ade80;border-bottom-color:#4ade80}
+  .demo-section{display:none;padding:20px 16px 80px;max-width:520px;margin:0 auto}
+  .demo-section.active{display:block}
+
+  /* ── HERO BAR ── */
+  .demo-hero{background:linear-gradient(135deg,#004d26,#006C35,#00a651);padding:18px 20px;text-align:center;border-radius:0}
+  .demo-hero h1{font-size:24px;font-weight:800;color:#fff}
+  .demo-hero p{font-size:12px;color:rgba(255,255,255,0.7);margin-top:4px}
+
+  /* ── CARDS ── */
+  .card{background:#1a2232;border:1px solid rgba(255,255,255,0.08);border-radius:16px;margin-bottom:14px;overflow:hidden}
+  .card-header{padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,0.07)}
+  .card-body{padding:16px 18px}
+  .card-title{font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px}
+  .card-sub{font-size:12px;color:rgba(255,255,255,0.45);margin-top:3px}
+
+  /* ── SECTION LABEL ── */
+  .section-label{font-size:11px;font-weight:700;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:1px;margin:20px 0 10px}
+
+  /* ── STARS ── */
+  .stars{display:flex;gap:3px}
+  .star{font-size:18px;cursor:pointer;transition:transform .15s;line-height:1}
+  .star:hover{transform:scale(1.2)}
+  .star.filled{color:#f59e0b}
+  .star.empty{color:rgba(255,255,255,0.15)}
+
+  /* ── RATING SUMMARY ── */
+  .rating-summary{display:flex;gap:16px;align-items:center;padding:16px 18px;background:linear-gradient(135deg,rgba(0,108,53,0.15),rgba(200,151,58,0.1));border-radius:12px;margin-bottom:16px}
+  .rating-big{text-align:center;flex-shrink:0}
+  .rating-big .num{font-size:44px;font-weight:800;color:#fff;line-height:1}
+  .rating-big .label{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+  .rating-bars{flex:1}
+  .bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .bar-label{font-size:11px;color:rgba(255,255,255,0.5);width:16px;text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:6px;background:rgba(255,255,255,0.08);border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fbbf24);transition:width 1s ease}
+  .bar-count{font-size:10px;color:rgba(255,255,255,0.35);width:20px;flex-shrink:0}
+
+  /* ── REVIEW CARDS ── */
+  .review-card{background:#212d3d;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .review-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .reviewer{display:flex;align-items:center;gap:10px}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+  .reviewer-name{font-size:13px;font-weight:700;color:#fff}
+  .reviewer-meta{font-size:11px;color:rgba(255,255,255,0.35);margin-top:2px}
+  .review-service-tag{background:rgba(0,108,53,0.25);border:1px solid rgba(0,168,81,0.3);color:#4ade80;font-size:10px;font-weight:600;padding:3px 8px;border-radius:99px;white-space:nowrap}
+  .review-text{font-size:13px;color:rgba(255,255,255,0.75);line-height:1.6;margin-bottom:8px}
+  .review-footer{display:flex;justify-content:space-between;align-items:center}
+  .review-date{font-size:11px;color:rgba(255,255,255,0.3)}
+  .helpful-btn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.4);font-size:11px;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .2s;font-family:'Sora',sans-serif}
+  .helpful-btn:hover,.helpful-btn.liked{background:rgba(0,108,53,0.2);border-color:rgba(0,168,81,0.3);color:#4ade80}
+
+  /* ── WRITE REVIEW ── */
+  .write-review{background:linear-gradient(135deg,#1a2232,#212d3d);border:1px solid rgba(0,108,53,0.3);border-radius:16px;padding:18px;margin-bottom:16px}
+  .write-review h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .review-service-select{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+  .svc-chip{padding:8px 6px;border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;font-size:11px;font-weight:600;color:rgba(255,255,255,0.5);text-align:center;cursor:pointer;transition:all .2s;background:none}
+  .svc-chip.selected{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,0.08)}
+  .star-select{display:flex;gap:6px;margin-bottom:12px}
+  .star-select .star{font-size:28px}
+  textarea.review-input{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px 14px;font-size:13px;color:#fff;resize:none;min-height:80px;outline:none;font-family:'Sora',sans-serif;transition:border-color .2s}
+  textarea.review-input:focus{border-color:rgba(0,168,81,0.5)}
+  textarea.review-input::placeholder{color:rgba(255,255,255,0.25)}
+  .submit-review-btn{width:100%;margin-top:12px;padding:13px;background:linear-gradient(135deg,#004d26,#006C35);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+  .submit-review-btn:hover{opacity:.9;transform:translateY(-1px)}
+
+  /* ── FILTER TABS ── */
+  .filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-ms-overflow-style:none;scrollbar-width:none}
+  .filter-row::-webkit-scrollbar{display:none}
+  .filter-chip{padding:6px 14px;border:1.5px solid rgba(255,255,255,0.12);border-radius:99px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);cursor:pointer;white-space:nowrap;transition:all .2s;background:none;font-family:'Sora',sans-serif}
+  .filter-chip.active{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,0.08)}
+
+  /* ═══════════════════
+     FREELANCER SECTION
+  ═══════════════════ */
+  .map-mock{background:#1a2232;border:1px solid rgba(255,255,255,0.08);border-radius:16px;height:220px;position:relative;overflow:hidden;margin-bottom:14px}
+  .map-bg{position:absolute;inset:0;background:
+    linear-gradient(rgba(0,108,53,0.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(0,108,53,0.05) 1px,transparent 1px);
+    background-size:28px 28px;
+  }
+  .map-center-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:16px;height:16px;background:#4ade80;border-radius:50%;box-shadow:0 0 0 6px rgba(74,222,128,0.2),0 0 0 12px rgba(74,222,128,0.08);animation:ripple 2s infinite}
+  @keyframes ripple{0%{box-shadow:0 0 0 6px rgba(74,222,128,0.2),0 0 0 12px rgba(74,222,128,0.08)}50%{box-shadow:0 0 0 10px rgba(74,222,128,0.15),0 0 0 20px rgba(74,222,128,0.05)}100%{box-shadow:0 0 0 6px rgba(74,222,128,0.2),0 0 0 12px rgba(74,222,128,0.08)}}
+  .map-label{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.6);backdrop-filter:blur(8px);color:rgba(255,255,255,0.7);font-size:11px;padding:5px 14px;border-radius:99px;white-space:nowrap}
+
+  /* Freelancer pins */
+  .fpin{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
+  .fpin-dot{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2.5px solid;transition:all .2s;position:relative}
+  .fpin-dot:hover{transform:scale(1.15)}
+  .fpin-dist{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:#1a2232;color:rgba(255,255,255,0.7);font-size:9px;padding:2px 6px;border-radius:99px;white-space:nowrap;border:1px solid rgba(255,255,255,0.1)}
+  .fpin.green .fpin-dot{background:rgba(0,108,53,0.3);border-color:#4ade80}
+  .fpin.gold .fpin-dot{background:rgba(200,151,58,0.3);border-color:#fbbf24}
+  .fpin.blue .fpin-dot{background:rgba(59,130,246,0.3);border-color:#60a5fa}
+
+  /* Freelancer cards */
+  .freelancer-card{background:#1a2232;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;transition:all .2s;cursor:pointer}
+  .freelancer-card:hover{border-color:rgba(74,222,128,0.3);background:#1e2a3a;transform:translateY(-1px)}
+  .fc-avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid}
+  .fc-info{flex:1;min-width:0}
+  .fc-name{font-size:14px;font-weight:700;color:#fff}
+  .fc-skill{font-size:12px;color:rgba(255,255,255,0.45);margin-top:2px}
+  .fc-stats{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .fc-stat{font-size:11px;color:rgba(255,255,255,0.5);display:flex;align-items:center;gap:3px}
+  .fc-stat.green{color:#4ade80}
+  .fc-right{text-align:right;flex-shrink:0}
+  .fc-dist{font-size:12px;font-weight:700;color:#4ade80}
+  .fc-price{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+  .fc-badge{display:inline-block;background:rgba(74,222,128,0.15);border:1px solid rgba(74,222,128,0.3);color:#4ade80;font-size:10px;padding:2px 8px;border-radius:99px;margin-top:4px}
+
+  /* Status dot */
+  .online-dot{width:8px;height:8px;border-radius:50%;background:#4ade80;display:inline-block;box-shadow:0 0 6px #4ade80;flex-shrink:0;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* Join Form */
+  .join-form{background:linear-gradient(135deg,rgba(0,108,53,0.12),rgba(200,151,58,0.08));border:1px solid rgba(0,108,53,0.3);border-radius:16px;padding:20px}
+  .join-form h3{font-size:16px;font-weight:800;color:#fff;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .join-form .sub{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:18px}
+  .field-group{margin-bottom:12px}
+  .field-group label{display:block;font-size:12px;font-weight:600;color:rgba(255,255,255,0.5);margin-bottom:6px}
+  .field-input{width:100%;background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 14px;font-size:14px;color:#fff;outline:none;transition:border-color .2s;font-family:'Sora',sans-serif}
+  .field-input:focus{border-color:rgba(74,222,128,0.5)}
+  .field-input::placeholder{color:rgba(255,255,255,0.2)}
+  .skill-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}
+  .skill-toggle{padding:9px 6px;border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.4);text-align:center;cursor:pointer;transition:all .2s;background:none}
+  .skill-toggle.on{border-color:#4ade80;color:#4ade80;background:rgba(74,222,128,0.1)}
+  .location-row{display:flex;gap:10px;align-items:flex-end}
+  .location-row .field-group{flex:1;margin-bottom:0}
+  .locate-btn{padding:11px 14px;background:rgba(74,222,128,0.15);border:1.5px solid rgba(74,222,128,0.3);border-radius:10px;color:#4ade80;font-size:13px;cursor:pointer;white-space:nowrap;font-family:'Sora',sans-serif;font-weight:600;flex-shrink:0;transition:all .2s}
+  .locate-btn:hover{background:rgba(74,222,128,0.25)}
+  .join-submit{width:100%;margin-top:16px;padding:14px;background:linear-gradient(135deg,#004d26,#006C35,#00a651);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;letter-spacing:.3px;transition:all .2s}
+  .join-submit:hover{transform:translateY(-1px);opacity:.92}
+
+  /* Success toast */
+  .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:#004d26;border:1px solid #4ade80;color:#fff;padding:12px 24px;border-radius:12px;font-size:13px;font-weight:700;z-index:9999;transition:transform .4s cubic-bezier(0.34,1.56,0.64,1)}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  /* Availability toggle */
+  .avail-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,0.04);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+  .avail-label{font-size:13px;font-weight:600;color:#fff}
+  .avail-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:2px}
+  .toggle-switch{width:46px;height:26px;background:#333;border-radius:99px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+  .toggle-switch.on{background:#006C35}
+  .toggle-switch::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .toggle-switch.on::after{left:23px}
+
+  /* ── BUTTONS ── */
+  .btn-green{padding:12px 20px;background:linear-gradient(135deg,#004d26,#006C35);color:#fff;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+  .btn-green:hover{opacity:.9}
+  .btn-outline{padding:11px 20px;background:none;border:1.5px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.6);border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Sora',sans-serif;transition:all .2s}
+  .btn-outline:hover{border-color:rgba(74,222,128,0.4);color:#4ade80}
+
+  /* Hire btn */
+  .hire-btn{padding:9px 16px;background:linear-gradient(135deg,#004d26,#006C35);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Sora',sans-serif;white-space:nowrap;transition:all .2s}
+  .hire-btn:hover{opacity:.85;transform:translateY(-1px)}
+
+  /* radius slider */
+  .slider-row{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .slider-row label{font-size:12px;color:rgba(255,255,255,0.5);white-space:nowrap}
+  input[type=range]{flex:1;accent-color:#4ade80;height:4px}
+  .slider-val{font-size:12px;font-weight:700;color:#4ade80;width:40px;text-align:right}
+
+  .info-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(74,222,128,0.1);border:1px solid rgba(74,222,128,0.2);border-radius:99px;padding:6px 14px;font-size:12px;color:#4ade80;margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<div class="demo-hero">
+  <h1>🔧 Payo Payo — New Features Demo</h1>
+  <p>Reviews System &amp; Freelancer Network · UAE</p>
+</div>
+
+<div class="demo-nav">
+  <button class="demo-tab active" onclick="showTab('reviews',this)">⭐ Reviews</button>
+  <button class="demo-tab" onclick="showTab('nearby',this)">📍 Nearby Workers</button>
+  <button class="demo-tab" onclick="showTab('join',this)">🛠️ Join as Freelancer</button>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- ═══════════════ REVIEWS TAB ═══════════════ -->
+<div class="demo-section active" id="tab-reviews">
+
+  <!-- Rating Summary -->
+  <div class="section-label">Overall Rating</div>
+  <div class="rating-summary">
+    <div class="rating-big">
+      <div class="num">4.8</div>
+      <div class="stars" style="justify-content:center;margin:4px 0">
+        <span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled">★</span><span class="star filled" style="color:#f59e0b;opacity:.6">★</span>
+      </div>
+      <div class="label">1,240 reviews</div>
+    </div>
+    <div class="rating-bars">
+      <div class="bar-row"><span class="bar-label">5</span><div class="bar-track"><div class="bar-fill" style="width:78%"></div></div><span class="bar-count">968</span></div>
+      <div class="bar-row"><span class="bar-label">4</span><div class="bar-track"><div class="bar-fill" style="width:15%"></div></div><span class="bar-count">186</span></div>
+      <div class="bar-row"><span class="bar-label">3</span><div class="bar-track"><div class="bar-fill" style="width:5%"></div></div><span class="bar-count">62</span></div>
+      <div class="bar-row"><span class="bar-label">2</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:#ef4444"></div></div><span class="bar-count">14</span></div>
+      <div class="bar-row"><span class="bar-label">1</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:#ef4444"></div></div><span class="bar-count">10</span></div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="filter-row">
+    <button class="filter-chip active" onclick="filterReviews('all',this)">All Services</button>
+    <button class="filter-chip" onclick="filterReviews('plumbing',this)">🚿 Plumbing</button>
+    <button class="filter-chip" onclick="filterReviews('electrical',this)">⚡ Electrical</button>
+    <button class="filter-chip" onclick="filterReviews('ac',this)">❄️ AC Service</button>
+    <button class="filter-chip" onclick="filterReviews('cleaning',this)">🧹 Cleaning</button>
+    <button class="filter-chip" onclick="filterReviews('carpentry',this)">🪵 Carpentry</button>
+  </div>
+
+  <!-- Reviews List -->
+  <div id="reviews-list">
+    <!-- Injected by JS -->
+  </div>
+
+  <!-- Write Review -->
+  <div class="section-label">Write a Review</div>
+  <div class="write-review">
+    <h3>✍️ Share Your Experience</h3>
+    <div class="section-label" style="margin-top:0;margin-bottom:8px">Select Service</div>
+    <div class="review-service-select">
+      <button class="svc-chip" onclick="pickSvc(this,'Plumbing')">🚿 Plumbing</button>
+      <button class="svc-chip" onclick="pickSvc(this,'Electrical')">⚡ Electrical</button>
+      <button class="svc-chip" onclick="pickSvc(this,'AC Service')">❄️ AC</button>
+      <button class="svc-chip" onclick="pickSvc(this,'Carpentry')">🪵 Carpentry</button>
+      <button class="svc-chip" onclick="pickSvc(this,'Painting')">🎨 Painting</button>
+      <button class="svc-chip" onclick="pickSvc(this,'Cleaning')">🧹 Cleaning</button>
+    </div>
+    <div class="section-label" style="margin-top:4px;margin-bottom:8px">Your Rating</div>
+    <div class="star-select" id="star-select">
+      <span class="star empty" onclick="setStars(1)">★</span>
+      <span class="star empty" onclick="setStars(2)">★</span>
+      <span class="star empty" onclick="setStars(3)">★</span>
+      <span class="star empty" onclick="setStars(4)">★</span>
+      <span class="star empty" onclick="setStars(5)">★</span>
+    </div>
+    <textarea class="review-input" id="review-text" placeholder="Tell others about your experience — the technician's professionalism, speed, quality of work..."></textarea>
+    <button class="submit-review-btn" onclick="submitReview()">Submit Review ✓</button>
+  </div>
+</div>
+
+<!-- ═══════════════ NEARBY WORKERS TAB ═══════════════ -->
+<div class="demo-section" id="tab-nearby">
+
+  <div class="info-pill"><span class="online-dot"></span> 14 workers online near you</div>
+
+  <!-- Mock Map -->
+  <div class="map-mock" id="mock-map">
+    <div class="map-bg"></div>
+    <!-- Freelancer pins injected by JS -->
+    <div class="map-center-dot"></div>
+    <div class="map-label">📍 Your Location — Dubai Marina</div>
+  </div>
+
+  <!-- Radius Filter -->
+  <div class="slider-row">
+    <label>📍 Radius</label>
+    <input type="range" min="1" max="20" value="5" id="radius-slider" oninput="updateRadius(this.value)"/>
+    <span class="slider-val" id="radius-val">5 km</span>
+  </div>
+
+  <!-- Service Filter -->
+  <div class="filter-row">
+    <button class="filter-chip active" onclick="filterWorkers('all',this)">All Skills</button>
+    <button class="filter-chip" onclick="filterWorkers('plumbing',this)">🚿 Plumbing</button>
+    <button class="filter-chip" onclick="filterWorkers('electrical',this)">⚡ Electrical</button>
+    <button class="filter-chip" onclick="filterWorkers('ac',this)">❄️ AC</button>
+    <button class="filter-chip" onclick="filterWorkers('cleaning',this)">🧹 Cleaning</button>
+  </div>
+
+  <!-- Workers List -->
+  <div class="section-label">Available Workers</div>
+  <div id="workers-list"></div>
+</div>
+
+<!-- ═══════════════ JOIN AS FREELANCER TAB ═══════════════ -->
+<div class="demo-section" id="tab-join">
+
+  <div class="card" style="border-color:rgba(74,222,128,0.2);background:linear-gradient(135deg,rgba(0,108,53,0.15),rgba(0,30,15,0.5))">
+    <div class="card-body" style="display:flex;gap:14px;align-items:center">
+      <div style="font-size:40px">💼</div>
+      <div>
+        <div style="font-size:16px;font-weight:800;color:#fff">Earn with Payo Payo</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-top:4px;line-height:1.5">Join 850+ verified technicians across UAE. Set your own hours, get jobs near you.</div>
+        <div style="display:flex;gap:12px;margin-top:10px">
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#4ade80">AED 4,200</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">Avg/month</div></div>
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#fbbf24">4.9 ⭐</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">Top earners</div></div>
+          <div style="text-align:center"><div style="font-size:18px;font-weight:800;color:#60a5fa">2h</div><div style="font-size:10px;color:rgba(255,255,255,0.4)">Avg response</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="join-form">
+    <h3>🛠️ Create Your Profile</h3>
+    <div class="sub">Fill in your details to start receiving jobs near you</div>
+
+    <div class="field-group">
+      <label>Full Name</label>
+      <input class="field-input" type="text" placeholder="e.g. Rajesh Kumar" id="j-name"/>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="field-group">
+        <label>Phone (UAE)</label>
+        <input class="field-input" type="tel" placeholder="+971 50 ..." id="j-phone"/>
+      </div>
+      <div class="field-group">
+        <label>Experience</label>
+        <select class="field-input" id="j-exp" style="cursor:pointer">
+          <option value="">Select</option>
+          <option>1–2 years</option>
+          <option>3–5 years</option>
+          <option>5–10 years</option>
+          <option>10+ years</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Your Skills (select all that apply)</label>
+      <div class="skill-grid" id="skill-grid">
+        <button class="skill-toggle" onclick="toggleSkill(this,'Plumbing')">🚿 Plumbing</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Electrical')">⚡ Electrical</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'AC Service')">❄️ AC</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Carpentry')">🪵 Carpentry</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Painting')">🎨 Painting</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Cleaning')">🧹 Cleaning</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Tiling')">🏗️ Tiling</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Handyman')">🔨 Handyman</button>
+        <button class="skill-toggle" onclick="toggleSkill(this,'Painting')">🚗 Moving</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Emirate / Work Area</label>
+      <div class="location-row">
+        <div class="field-group" style="margin-bottom:0;flex:1">
+          <select class="field-input" id="j-emirate" style="cursor:pointer">
+            <option value="">Select Emirate</option>
+            <option>Dubai</option>
+            <option>Abu Dhabi</option>
+            <option>Sharjah</option>
+            <option>Ajman</option>
+            <option>Ras Al Khaimah</option>
+            <option>Fujairah</option>
+            <option>Umm Al Quwain</option>
+          </select>
+        </div>
+        <button class="locate-btn" onclick="autoLocate()">📍 Auto-detect</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Max Travel Distance</label>
+      <div class="slider-row" style="margin-bottom:0">
+        <input type="range" min="1" max="30" value="10" id="j-radius" oninput="document.getElementById('j-radius-val').textContent=this.value+' km'"/>
+        <span class="slider-val" id="j-radius-val">10 km</span>
+      </div>
+    </div>
+
+    <div class="avail-row">
+      <div>
+        <div class="avail-label">🟢 Available for Jobs</div>
+        <div class="avail-sub">Toggle off when you're not available</div>
+      </div>
+      <div class="toggle-switch on" id="avail-toggle" onclick="this.classList.toggle('on')"></div>
+    </div>
+
+    <div class="field-group">
+      <label>Hourly Rate (AED)</label>
+      <input class="field-input" type="number" placeholder="e.g. 60" id="j-rate" min="20" max="500"/>
+    </div>
+
+    <div class="field-group">
+      <label>Upload ID / Trade License <span style="color:rgba(255,255,255,0.3);font-weight:400">(optional for now)</span></label>
+      <div style="border:1.5px dashed rgba(255,255,255,0.15);border-radius:10px;padding:16px;text-align:center;cursor:pointer" onclick="showToast('📎 File upload coming in full version!')">
+        <div style="font-size:24px;margin-bottom:4px">📎</div>
+        <div style="font-size:12px;color:rgba(255,255,255,0.35)">Tap to attach Emirates ID or license</div>
+      </div>
+    </div>
+
+    <button class="join-submit" onclick="submitJoin()">🚀 Join Payo Payo Network</button>
+  </div>
+
+  <!-- Already a member -->
+  <div style="text-align:center;margin-top:16px;padding:14px;background:rgba(255,255,255,0.03);border-radius:12px;border:1px solid rgba(255,255,255,0.07)">
+    <div style="font-size:13px;color:rgba(255,255,255,0.5)">Already a member?</div>
+    <button class="btn-outline" style="margin-top:8px" onclick="showToast('🔓 Login coming in full version!')">Log in to Dashboard →</button>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const reviewsData=[
+  {id:1,name:'Ahmed Al Mansouri',avatar:'👨‍💼',color:'#004d26',rating:5,service:'AC Service',tag:'ac',text:'Excellent service! The technician arrived within 90 minutes and fixed our AC perfectly. Very professional and clean work. Will definitely use again.',date:'2 days ago',helpful:24,liked:false},
+  {id:2,name:'Priya Sharma',avatar:'👩‍💻',color:'#0057b8',rating:5,service:'Plumbing',tag:'plumbing',text:'Quick response and great work. Fixed the leak under the kitchen sink in under an hour. Reasonable price and very polite.',date:'5 days ago',helpful:18,liked:false},
+  {id:3,name:'Mohammed Al Rashid',avatar:'👨',color:'#7c3aed',rating:4,service:'Electrical',tag:'electrical',text:'Good technician, knew his work well. Took a bit longer than expected but the result was good. Replaced all the faulty wiring in our villa.',date:'1 week ago',helpful:11,liked:false},
+  {id:4,name:'Fatima Al Zaabi',avatar:'👩',color:'#be185d',rating:5,service:'Cleaning',tag:'cleaning',text:'Amazing deep cleaning service! Our apartment looks brand new. The team was thorough and very respectful of our home.',date:'1 week ago',helpful:31,liked:false},
+  {id:5,name:'Ravi Patel',avatar:'👨‍🔧',color:'#059669',rating:5,service:'Carpentry',tag:'carpentry',text:'Built custom shelves for my study room. Exactly what I wanted. The carpenter was skilled and finished ahead of schedule.',date:'2 weeks ago',helpful:8,liked:false},
+  {id:6,name:'Sara Al Nuaimi',avatar:'👩‍💼',color:'#d97706',rating:3,service:'Plumbing',tag:'plumbing',text:'Service was okay but slightly delayed. The issue was resolved eventually. Communication could be improved.',date:'3 weeks ago',helpful:4,liked:false},
+];
+
+const workersData=[
+  {name:'Rajesh Kumar',skill:'Plumbing',tag:'plumbing',emoji:'🚿',rating:4.9,jobs:312,dist:0.8,price:80,online:true,badge:'Top Rated',color:'#4ade80',pin:{top:'38%',left:'55%'}},
+  {name:'Ahmed Hassan',skill:'Electrical',tag:'electrical',emoji:'⚡',rating:4.8,jobs:245,dist:1.2,price:100,online:true,badge:'Verified',color:'#fbbf24',pin:{top:'55%',left:'35%'}},
+  {name:'Suresh Nair',skill:'AC Service',tag:'ac',emoji:'❄️',rating:4.7,jobs:189,dist:2.1,price:120,online:true,badge:'',color:'#60a5fa',pin:{top:'30%',left:'65%'}},
+  {name:'Ali Al Farsi',skill:'Carpentry',tag:'carpentry',emoji:'🪵',rating:4.9,jobs:410,dist:2.8,price:130,online:false,badge:'Top Rated',color:'#4ade80',pin:{top:'65%',left:'60%'}},
+  {name:'Vikram Singh',skill:'Cleaning',tag:'cleaning',emoji:'🧹',rating:4.6,jobs:156,dist:3.2,price:70,online:true,badge:'',color:'#60a5fa',pin:{top:'42%',left:'28%'}},
+  {name:'Omar Al Amri',skill:'Plumbing',tag:'plumbing',emoji:'🚿',rating:4.5,jobs:98,dist:4.5,price:75,online:true,badge:'',color:'#4ade80',pin:{top:'70%',left:'42%'}},
+];
+
+let selectedStars=0,selectedReviewSvc='',activeFilter='all',activeWorkerFilter='all';
+
+/* ── TABS ── */
+function showTab(id,btn){
+  document.querySelectorAll('.demo-section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.demo-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+
+/* ── TOAST ── */
+function showToast(msg,duration=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),duration);
+}
+
+/* ── REVIEWS ── */
+function renderReviews(filter='all'){
+  const list=document.getElementById('reviews-list');
+  const data=filter==='all'?reviewsData:reviewsData.filter(r=>r.tag===filter);
+  list.innerHTML=data.map(r=>`
+    <div class="review-card">
+      <div class="review-top">
+        <div class="reviewer">
+          <div class="avatar" style="background:${r.color}22;border:2px solid ${r.color}44;color:${r.color}">${r.avatar}</div>
+          <div>
+            <div class="reviewer-name">${r.name}</div>
+            <div class="reviewer-meta">
+              ${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)} &nbsp;${r.rating}.0
+            </div>
+          </div>
+        </div>
+        <span class="review-service-tag">${r.service}</span>
+      </div>
+      <div class="review-text">${r.text}</div>
+      <div class="review-footer">
+        <span class="review-date">${r.date}</span>
+        <button class="helpful-btn ${r.liked?'liked':''}" onclick="toggleHelpful(${r.id},this)">
+          👍 Helpful (${r.helpful})
+        </button>
+      </div>
+    </div>`).join('');
+}
+
+function filterReviews(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('#tab-reviews .filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReviews(f);
+}
+
+function toggleHelpful(id,btn){
+  const r=reviewsData.find(x=>x.id===id);
+  r.liked=!r.liked;r.helpful+=r.liked?1:-1;
+  btn.classList.toggle('liked',r.liked);
+  btn.textContent=`👍 Helpful (${r.helpful})`;
+}
+
+function pickSvc(btn,svc){
+  document.querySelectorAll('.svc-chip').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');selectedReviewSvc=svc;
+}
+
+function setStars(n){
+  selectedStars=n;
+  document.querySelectorAll('#star-select .star').forEach((s,i)=>{
+    s.className='star '+(i<n?'filled':'empty');
+  });
+}
+
+function submitReview(){
+  const text=document.getElementById('review-text').value.trim();
+  if(!selectedReviewSvc){showToast('⚠️ Please select a service');return;}
+  if(!selectedStars){showToast('⚠️ Please give a star rating');return;}
+  if(!text){showToast('⚠️ Please write something');return;}
+  reviewsData.unshift({id:Date.now(),name:'You',avatar:'😊',color:'#006C35',rating:selectedStars,service:selectedReviewSvc,tag:selectedReviewSvc.toLowerCase().replace(' ',''),text,date:'Just now',helpful:0,liked:false});
+  renderReviews(activeFilter);
+  document.getElementById('review-text').value='';
+  document.querySelectorAll('.svc-chip').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('#star-select .star').forEach(s=>s.className='star empty');
+  selectedStars=0;selectedReviewSvc='';
+  showToast('✅ Review submitted! Thank you.');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── WORKERS MAP ── */
+function renderMap(){
+  const map=document.getElementById('mock-map');
+  document.querySelectorAll('.fpin').forEach(p=>p.remove());
+  workersData.forEach((w,i)=>{
+    const pin=document.createElement('div');
+    const cls=i%3===0?'green':i%3===1?'gold':'blue';
+    pin.className=`fpin ${cls}`;
+    pin.style.top=w.pin.top;pin.style.left=w.pin.left;
+    pin.innerHTML=`<div class="fpin-dot">${w.emoji}<span class="fpin-dist">${w.dist}km</span></div>`;
+    pin.onclick=()=>showToast(`📞 Contacting ${w.name}...`);
+    map.appendChild(pin);
+  });
+}
+
+function renderWorkers(filter='all'){
+  const list=document.getElementById('workers-list');
+  const data=filter==='all'?workersData:workersData.filter(w=>w.tag===filter);
+  list.innerHTML=data.map(w=>`
+    <div class="freelancer-card">
+      <div class="fc-avatar" style="background:${w.color}22;border-color:${w.color}44">${w.emoji}</div>
+      <div class="fc-info">
+        <div class="fc-name">${w.name} ${w.online?'<span class="online-dot" style="margin-left:4px"></span>':''}</div>
+        <div class="fc-skill">${w.skill}</div>
+        <div class="fc-stats">
+          <span class="fc-stat">⭐ ${w.rating}</span>
+          <span class="fc-stat">🔧 ${w.jobs} jobs</span>
+          <span class="fc-stat ${w.online?'green':''}">${w.online?'🟢 Online':'⚫ Away'}</span>
+        </div>
+        ${w.badge?`<div style="margin-top:4px"><span class="fc-badge">${w.badge}</span></div>`:''}
+      </div>
+      <div class="fc-right">
+        <div class="fc-dist">📍 ${w.dist} km</div>
+        <div class="fc-price">AED ${w.price}/hr</div>
+        <button class="hire-btn" style="margin-top:8px" onclick="showToast('📞 Booking ${w.name}...')">Book Now</button>
+      </div>
+    </div>`).join('');
+}
+
+function filterWorkers(f,btn){
+  activeWorkerFilter=f;
+  document.querySelectorAll('#tab-nearby .filter-chip').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderWorkers(f);
+}
+
+function updateRadius(v){
+  document.getElementById('radius-val').textContent=v+' km';
+  showToast(`📍 Showing workers within ${v} km`);
+}
+
+/* ── JOIN FORM ── */
+function toggleSkill(btn){btn.classList.toggle('on');}
+function autoLocate(){
+  const el=document.getElementById('j-emirate');
+  el.value='Dubai';
+  showToast('📍 Location detected: Dubai Marina');
+}
+function submitJoin(){
+  const name=document.getElementById('j-name').value.trim();
+  const phone=document.getElementById('j-phone').value.trim();
+  const emirate=document.getElementById('j-emirate').value;
+  const skills=[...document.querySelectorAll('.skill-toggle.on')].map(b=>b.textContent.trim());
+  if(!name){showToast('⚠️ Please enter your name');return;}
+  if(!phone){showToast('⚠️ Please enter your phone number');return;}
+  if(!emirate){showToast('⚠️ Please select your emirate');return;}
+  if(!skills.length){showToast('⚠️ Please select at least one skill');return;}
+  showToast(`🎉 Welcome to Payo Payo, ${name}! Profile created.`,3000);
+}
+
+/* ── INIT ── */
+renderReviews();
+renderMap();
+renderWorkers();
+</script>
+</body>
+</html>
